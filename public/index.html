@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family planner</title>
+<meta name="theme-color" content="#2b2633">
+<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#2b2633;--night2:#3b3546;--ground:#f3f1f5;--card:#fff;--ink:#1f1b26;--soft:#5e5869;--line:#dcd8e2;--teal:#0b6e70;--mint:#7fd6cf;--mintpale:#dff3f1;--red:#b3261e;--redpale:#fbe6e4;--gold:#7a5200;--goldpale:#fdefcf;--r:4px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.25;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:0 16px;font-weight:500}
+button:hover{border-color:var(--soft)}
+.main{background:var(--teal);border-color:var(--teal);color:#fff}.main:hover{background:#095a5c}
+.quiet{border-color:transparent;background:none;color:var(--teal);padding:0 10px}
+.danger{color:var(--red)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+header :focus-visible,nav :focus-visible{outline-color:var(--mint)}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid #a9a3b5;border-radius:var(--r);background:#fff}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:500;font-size:15px}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:4px;font-weight:400;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--night);color:#fff}
+.top{display:flex;align-items:center;gap:16px;padding-block:18px 14px;flex-wrap:wrap}
+.top h1{font-size:26px;line-height:1.15;flex:1 1 260px}
+.count{font-size:16px;color:#d9d3e4}.count b{color:var(--mint);font-size:26px;margin-right:4px}
+nav{background:var(--night);color:#fff}
+nav .wrap{display:flex;gap:4px}
+nav button{background:none;border:0;border-radius:0;color:#d9d3e4;border-bottom:4px solid transparent;padding:0 14px;min-height:48px}
+nav button[aria-current]{color:#fff;border-color:var(--mint)}
+nav .end{margin-left:auto}
+main.wrap{padding-block:24px 96px}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+.seg{display:inline-flex;border:1px solid #a9a3b5;border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;padding:0 14px}.seg button[aria-pressed=true]{background:var(--night);color:#fff}
+.grow{flex:1 1 200px}.push{margin-left:auto}
+section+section{margin-top:28px}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.sh span{color:var(--soft)}
+.list{background:var(--card);border-radius:var(--r);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 128px 132px;align-items:center;gap:8px;padding:6px 12px 6px 4px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tick{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.tick i{width:24px;height:24px;border:2px solid #857e93;border-radius:3px;display:grid;place-items:center;font-style:normal}
+.tick:hover i{border-color:var(--teal);background:var(--mintpale)}
+.tick[aria-pressed=true] i{background:var(--teal);border-color:var(--teal);color:#fff}
+.open{border:0;background:none;text-align:left;padding:8px 0;font-weight:500;line-height:1.35;min-height:44px;width:100%;overflow-wrap:anywhere}
+.open:hover{color:var(--teal)}.open small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.done .open{color:var(--soft)}.done .open>span{text-decoration:line-through}
+.due{font-size:15px;color:var(--soft);white-space:nowrap}
+.due.late,.due.soon{font-weight:500;padding:2px 8px;border-radius:3px;justify-self:start}
+.due.late{background:var(--redpale);color:var(--red)}.due.soon{background:var(--goldpale);color:var(--gold)}
+.own{padding:6px 8px!important;font-size:15px}.own.none{border-style:dashed;color:var(--soft)}
+.note{background:var(--mintpale);border-radius:var(--r);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.note p{flex:1 1 260px}
+.empty{padding:28px 20px;color:var(--soft);background:var(--card);border:1px dashed #a9a3b5;border-radius:var(--r)}
+.meter{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:24px}
+.meter div{font-size:14px;color:var(--soft)}.meter i{display:block;height:10px;background:#dcd8e2;margin-bottom:6px}.meter i b{display:block;height:100%;background:var(--teal)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:#e7e3ec;border-radius:var(--r);padding:12px;min-height:200px}.col.over{outline:3px dashed var(--teal)}
+.col h2{font-size:17px;display:flex;justify-content:space-between;margin-bottom:10px}.col h2 span{font-weight:400;color:var(--soft)}
+.card{background:var(--card);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;border:1px solid var(--line)}
+.card[draggable=true]{cursor:grab}.card.drag{opacity:.5}
+.card .open{padding:0 0 6px;min-height:0}.card .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.card select{margin-top:8px;font-size:15px}
+.more{width:100%}
+.phase{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+.phase h2 small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.mark{background:var(--night);color:#fff;padding:8px 14px;display:flex;gap:12px;border-top:1px solid var(--line)}.mark b{color:var(--mint);white-space:nowrap}
+dialog{border:0;border-radius:6px;padding:0;width:min(680px,100vw);max-width:none;max-height:min(92vh,920px);color:inherit}
+dialog::backdrop{background:rgb(31 27 38/.6)}
+.dh{position:sticky;top:0;background:var(--night);color:#fff;padding:12px 12px 12px 20px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+.dh button{background:none;border:0;color:#fff}
+.form{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.form .w{grid-column:1/-1}
+.df{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px}
+.err{color:var(--red);font-weight:500}
+fieldset{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0}legend{font-weight:500;padding:0 6px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:16px}.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--teal);flex:none}.check span{font-weight:400;color:var(--soft);display:block;font-size:15px}
+.com{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.com small{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px}.com button{min-height:32px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:var(--r);padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px);min-height:48px;padding-right:18px}
+.toast button{background:none;border:0;color:var(--mint);min-height:36px}
+.login{min-height:100vh;background:var(--night);display:grid;place-items:center;padding:20px}
+.login form{background:#fff;border-radius:6px;padding:28px;width:min(400px,100%);display:grid;gap:16px}.login h1{font-size:26px}
+.fab{display:none}
+@media(max-width:760px){
+ .wrap{padding:0 14px}.top{padding-block:14px 10px;gap:4px 16px}.top h1{font-size:21px;flex-basis:auto}.count{font-size:15px}.count b{font-size:20px}
+ .tabs{position:fixed;inset:auto 0 0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+ .tabs .wrap{padding:0;gap:0}.tabs button{flex:1;padding:0 2px;font-size:14px;border-bottom:0;border-top:4px solid transparent;min-height:56px}.tabs .end{margin:0}
+ .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ main.wrap{padding-block:16px 150px}
+ .bar>label{flex:1 1 calc(50% - 5px)}.bar>.grow{flex-basis:100%}
+ .row{grid-template-columns:44px minmax(0,1fr) 116px;gap:0 8px;padding-block:8px}.row .open{grid-column:2/-1;padding:8px 0 2px;min-height:0}.row .tick{grid-row:1/3;align-self:start}.row .due{grid-column:2}
+ .board{grid-template-columns:repeat(4,84vw);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-14px;padding-inline:14px;scroll-padding-inline:14px}.col{scroll-snap-align:start}
+ .phase{grid-template-columns:minmax(0,1fr);gap:8px}
+ .meter{grid-template-columns:repeat(4,1fr);row-gap:10px}
+ .form{grid-template-columns:minmax(0,1fr);padding:16px}
+ dialog{margin:0;width:100vw;height:100dvh;max-height:none;border-radius:0}
+ .fab{display:block;position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:4;min-height:52px;box-shadow:0 4px 14px rgb(31 27 38/.35)}.addtop{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;text-align:center">Loading…</p></div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script>
+{
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+// Everything people type goes in as text through this helper, never as HTML.
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && !['list', 'form'].includes(k)) n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...kids.flat(9).filter((x) => x != null && x !== false));
+  return n;
+};
+const STATUS = { todo: 'To do', doing: 'In progress', waiting: 'Waiting', done: 'Done' };
+const VIEWS = { week: 'This week', board: 'Board', timeline: 'Timeline', all: 'All tasks', settings: 'Settings' };
+const S = { me: null, tasks: new Map(), version: 0, view: 'week', who: 'me', boardWho: '', f: { q: '', owner: '', category: '', status: 'open', vendor: '' }, doneMore: false, openId: null };
+
+// ---- dates: plain YYYY-MM-DD, "today" is today in Israel
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const gap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const nice = (s) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', ...(s.slice(0, 4) !== today().slice(0, 4) && s < '2027' ? { year: 'numeric' } : {}) }).format(new Date(s + 'T00:00:00Z'));
+
+// ---- server
+async function api(path, method = 'GET', data) {
+  let r;
+  try { r = await fetch('/api/' + path, { method, headers: data ? { 'content-type': 'application/json' } : {}, body: data && JSON.stringify(data) }); }
+  catch { throw new Error("You're offline, so that wasn't saved. Try again when you're connected."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  if (r.status === 401 && S.me) { S.me = null; login('You were signed out. Please sign in again.'); }
+  throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status, body: j });
+}
+const keep = (t) => { S.tasks.set(t.id, t); return t; };
+async function refresh() {
+  const r = await api('tasks' + (S.version ? '?since=' + S.version : ''));
+  S.version = r.version;
+  if (r.unchanged) return false;
+  S.tasks = new Map(r.tasks.map((t) => [t.id, t]));
+  return true;
+}
+// Quick changes from a list or the board show at once, and go back if saving fails.
+async function patch(t, changes, undo) {
+  const before = { ...t };
+  keep({ ...t, ...changes }); draw();
+  try {
+    keep((await api('tasks', 'PATCH', { id: t.id, rev: t.rev, changes })).task);
+    if (undo) toast(undo, 'Undo', () => patch(S.tasks.get(t.id), Object.fromEntries(Object.keys(changes).map((k) => [k, before[k]]))));
+  } catch (e) { keep(e.body?.task || before); toast(e.message); }
+  draw();
+}
+let toastTimer;
+function toast(msg, label, act) {
+  clearTimeout(toastTimer);
+  $('#toast').replaceChildren(el('div', { className: 'toast' }, el('span', {}, msg), label && el('button', { onclick: () => { $('#toast').replaceChildren(); act(); } }, label)));
+  toastTimer = setTimeout(() => $('#toast').replaceChildren(), label ? 8000 : 5000);
+}
+
+// ---- reading the tasks
+const live = () => [...S.tasks.values()].filter((t) => !t.deletedAt);
+const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.title.localeCompare(b.title);
+const other = () => S.members.find((m) => m.id !== S.me);
+const nameOf = (id) => ({ '': 'No owner', both: 'Both of you' })[id] ?? S.members.find((m) => m.id === id)?.name ?? 'Someone';
+const has = (t, who) => t.owner === who || (t.owner === 'both' && who);
+const owners = () => [['', 'No owner'], ...S.members.map((m) => [m.id, m.name]), ['both', 'Both']];
+const opts = (list, val) => list.map(([v, l]) => el('option', { value: v, selected: String(v) === String(val) }, l));
+const uniq = (k) => [...new Set(live().map((t) => t[k]).filter(Boolean))].sort();
+
+// ---- pieces
+function dueTag(t) {
+  if (!t.due) return el('span', { className: 'due' }, 'No date');
+  const n = gap(today(), t.due), open = t.status !== 'done';
+  const cls = !open ? '' : n < 0 ? ' late' : n <= 3 ? ' soon' : '';
+  return el('span', { className: 'due' + cls }, open && n < 0 ? `${-n} ${n === -1 ? 'day' : 'days'} late` : open && n === 0 ? 'Today' : open && n === 1 ? 'Tomorrow' : nice(t.due));
+}
+const ownerPick = (t) => el('select', { className: 'own' + (t.owner ? '' : ' none'), 'aria-label': 'Owner of ' + t.title, onchange: (e) => patch(t, { owner: e.target.value }) }, opts(owners(), t.owner));
+const sub = (t) => [t.category, t.status === 'doing' || t.status === 'waiting' ? STATUS[t.status] : '', t.vendor, t.comments.length ? `${t.comments.length} ${t.comments.length === 1 ? 'comment' : 'comments'}` : ''].filter(Boolean).join(' · ');
+const openBtn = (t) => el('button', { className: 'open', onclick: () => edit(t) }, el('span', {}, t.title), sub(t) && el('small', {}, sub(t)));
+function row(t) {
+  const done = t.status === 'done';
+  return el('div', { className: 'row' + (done ? ' done' : ''), 'data-id': t.id },
+    el('button', { className: 'tick', 'aria-pressed': String(done), 'aria-label': (done ? 'Mark as not done: ' : 'Mark as done: ') + t.title, onclick: () => patch(t, { status: done ? 'todo' : 'done' }, done ? null : 'Done: ' + t.title) }, el('i', {}, done ? '✓' : '')),
+    openBtn(t), dueTag(t), ownerPick(t));
+}
+const group = (title, list, extra) => list.length ? el('section', {}, el('div', { className: 'sh' }, el('h2', {}, title), el('span', {}, extra ?? String(list.length))), el('div', { className: 'list' }, list.map(row))) : null;
+const seg = (list, val, set, label) => el('div', { className: 'seg', role: 'group', 'aria-label': label }, list.map(([v, l]) => el('button', { 'aria-pressed': String(v === val), onclick: () => { set(v); draw(); } }, l)));
+const addBtn = (cls) => el('button', { className: 'main ' + cls, onclick: () => edit() }, 'Add a task');
+
+// ---- views
+function week() {
+  const who = S.who === 'me' ? S.me : other()?.id, name = S.who === 'me' ? 'you' : other()?.name;
+  const T = today(), open = live().filter((t) => t.status !== 'done').sort(byDue);
+  const mine = open.filter((t) => has(t, who));
+  const none = open.filter((t) => !t.owner);
+  const late = mine.filter((t) => t.due && t.due < T), soon = mine.filter((t) => t.due >= T && t.due <= add(T, 6)), later = mine.filter((t) => !t.due || t.due > add(T, 6));
+  const noneSoon = none.filter((t) => t.due && t.due <= add(T, 13));
+  return [
+    el('div', { className: 'bar' }, other() && seg([['me', 'My tasks'], ['other', other().name + "'s tasks"]], S.who, (v) => { S.who = v; }, 'Whose tasks'), el('span', { className: 'push' }), addBtn('addtop')),
+    none.length > 0 && el('div', { className: 'note' }, el('p', {}, `${none.length} open ${none.length === 1 ? 'task has' : 'tasks have'} no owner yet. Pick a name beside each one to split them up.`), el('button', { onclick: () => { S.f = { q: '', owner: 'none', category: '', status: 'open', vendor: '' }; go('all'); } }, 'Assign tasks')),
+    group('Overdue', late), group('Next 7 days', soon),
+    !late.length && !soon.length && el('p', { className: 'empty' }, `Nothing is due for ${name} in the next 7 days.`),
+    group('No owner, due in the next two weeks', noneSoon),
+    group('Coming up', later.slice(0, 8), later.length > 8 ? `next 8 of ${later.length}` : undefined),
+  ];
+}
+function board() {
+  const all = live().filter((t) => !S.boardWho || has(t, S.boardWho)).sort(byDue);
+  return [
+    el('div', { className: 'bar' }, seg([['', 'Everyone'], ...S.members.map((m) => [m.id, m.name])], S.boardWho, (v) => { S.boardWho = v; }, 'Whose tasks'), el('span', { className: 'push' }), addBtn('addtop')),
+    el('div', { className: 'board' }, Object.entries(STATUS).map(([k, label]) => {
+      let list = all.filter((t) => t.status === k);
+      const n = list.length;
+      if (k === 'done') { list.sort((a, b) => b.doneAt.localeCompare(a.doneAt)); if (!S.doneMore) list = list.slice(0, 10); }
+      return el('div', { className: 'col', 'data-status': k,
+        ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); },
+        ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('over'); },
+        ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const t = S.tasks.get(e.dataTransfer.getData('text/plain')); if (t && t.status !== k) patch(t, { status: k }); } },
+      el('h2', {}, label, el('span', {}, String(n))),
+      list.map((t) => el('div', { className: 'card' + (k === 'done' ? ' done' : ''), draggable: true, 'data-id': t.id,
+        ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.currentTarget.classList.add('drag'); }, ondragend: (e) => e.currentTarget.classList.remove('drag') },
+      openBtn(t), el('div', { className: 'meta' }, dueTag(t), el('span', { className: 'due' }, nameOf(t.owner))),
+      el('select', { 'aria-label': 'Status of ' + t.title, onchange: (e) => patch(t, { status: e.target.value }) }, opts(Object.entries(STATUS), k)))),
+      n > list.length && el('button', { className: 'more', onclick: () => { S.doneMore = true; draw(); } }, `Show all ${n}`));
+    })),
+  ];
+}
+function timeline() {
+  const all = live(), dated = (p) => all.filter((t) => t.phase === p.id).sort(byDue);
+  // Each key date sits in the last phase that has started by then.
+  const starts = S.phases.map((p) => dated(p).find((t) => t.due)?.due || '9999');
+  const slot = (d) => { let i = 0; starts.forEach((s, n) => { if (s <= d) i = n; }); return i; };
+  return [
+    el('div', { className: 'meter' }, S.phases.map((p) => { const l = dated(p), n = l.filter((t) => t.status === 'done').length; const b = el('b'); b.style.width = (l.length ? 100 * n / l.length : 0) + '%'; return el('div', {}, el('i', {}, b), p.name, el('br'), `${n} of ${l.length}`); })),
+    S.phases.map((p, i) => {
+      const l = dated(p), ds = l.map((t) => t.due).filter(Boolean);
+      const items = [...l.map((t) => ({ d: t.due || '9999', n: row(t) })), ...S.keyDates.filter((k) => slot(k.date) === i).map((k) => ({ d: k.date, k: 1, n: el('div', { className: 'mark' }, el('b', {}, nice(k.date)), k.name) }))].sort((a, b) => a.d.localeCompare(b.d) || (b.k || 0) - (a.k || 0));
+      return items.length ? el('section', { className: 'phase' }, el('h2', {}, p.name, ds.length && el('small', {}, `${nice(ds[0])} to ${nice(ds.at(-1))}`)), el('div', { className: 'list' }, items.map((x) => x.n))) : null;
+    }),
+  ];
+}
+function allTasks() {
+  const f = S.f, set = (k) => (e) => { f[k] = e.target.value; results(); };
+  const box = el('div');
+  const results = () => {
+    const q = f.q.trim().toLowerCase();
+    const list = live().filter((t) => (!q || [t.title, t.notes, t.vendor].join(' ').toLowerCase().includes(q)) && (!f.owner || (f.owner === 'none' ? !t.owner : f.owner === 'both' ? t.owner === 'both' : has(t, f.owner))) && (!f.category || t.category === f.category) && (!f.vendor || t.vendor === f.vendor) && (f.status === 'all' || (f.status === 'open' ? t.status !== 'done' : t.status === f.status))).sort(byDue);
+    box.replaceChildren(group('Tasks', list) || el('p', { className: 'empty' }, 'No tasks match. Clear a filter or the search.'));
+  };
+  const trash = [...S.tasks.values()].filter((t) => t.deletedAt).length;
+  results();
+  return [
+    el('div', { className: 'bar' },
+      el('label', { className: 'grow' }, 'Search', el('input', { id: 'q', type: 'search', value: f.q, oninput: set('q') })),
+      el('label', {}, 'Owner', el('select', { onchange: set('owner') }, opts([['', 'Anyone'], ...S.members.map((m) => [m.id, m.name]), ['both', 'Both'], ['none', 'No owner']], f.owner))),
+      el('label', {}, 'Status', el('select', { onchange: set('status') }, opts([['open', 'Not done'], ...Object.entries(STATUS), ['all', 'All']], f.status))),
+      el('label', {}, 'Category', el('select', { onchange: set('category') }, opts([['', 'All'], ...uniq('category').map((c) => [c, c])], f.category))),
+      uniq('vendor').length > 0 && el('label', {}, 'Vendor', el('select', { onchange: set('vendor') }, opts([['', 'All'], ...uniq('vendor').map((c) => [c, c])], f.vendor))),
+      addBtn('addtop')),
+    box,
+    trash > 0 && el('p', { style: 'margin-top:20px' }, el('button', { className: 'quiet', onclick: () => go('trash') }, `Trash (${trash})`)),
+  ];
+}
+function trashView() {
+  const list = [...S.tasks.values()].filter((t) => t.deletedAt).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
+  return [el('div', { className: 'sh' }, el('h2', {}, 'Trash'), el('span', {}, 'Tasks stay here until you delete them for good.')),
+    list.length ? el('div', { className: 'list' }, list.map((t) => el('div', { className: 'bar', style: 'margin:0;padding:10px 14px;align-items:center;border-top:1px solid var(--line)' }, el('span', { className: 'grow' }, t.title),
+      el('button', { onclick: async () => { try { keep((await api('tasks', 'PATCH', { id: t.id, action: 'restore' })).task); toast('Restored: ' + t.title); } catch (e) { toast(e.message); } draw(); } }, 'Restore'),
+      el('button', { className: 'quiet danger', onclick: async () => { if (!confirm(`Delete "${t.title}" for good? This can't be undone.`)) return; try { await api(`tasks?id=${encodeURIComponent(t.id)}&forever=1`, 'DELETE'); S.tasks.delete(t.id); } catch (e) { toast(e.message); } draw(); } }, 'Delete for good'))))
+      : el('p', { className: 'empty' }, 'The trash is empty.')];
+}
+function settings() {
+  const box = (k, label, help) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: S.prefs[k], onchange: async (e) => { const v = e.target.checked; try { S.prefs = (await api('settings', 'PATCH', { [k]: v })).prefs; toast('Saved'); } catch (x) { e.target.checked = !v; toast(x.message); } } }), el('div', {}, label, el('span', {}, help)));
+  return [el('section', { style: 'max-width:640px' }, el('h2', {}, 'Your email reminders'),
+    el('p', { style: 'margin:6px 0 12px' }, `Sent to ${S.email} between 7 and 8 AM. Nothing is sent on Shabbat or yom tov, or when there is nothing to do. ${other() ? other().name + ' has separate settings.' : ''}`),
+    box('daily', 'Daily', 'Your tasks due today and in the next 3 days, plus any with no owner.'),
+    box('weekly', 'Weekly', 'On Sunday, the week ahead for both of you and progress by phase. Replaces the daily email that day.'),
+    box('overdue', 'Overdue', `Adds your overdue tasks${other() ? `, and ${other().name}'s once they are 3 days late` : ''}.`),
+    el('p', { style: 'margin-top:12px' }, el('button', { onclick: async (e) => { const b = e.target; b.disabled = true; try { toast('Test email sent to ' + (await api('settings', 'POST', {})).to); } catch (x) { toast(x.message); } b.disabled = false; } }, 'Send me a test email'))),
+  el('section', {}, el('h2', {}, 'More'), el('div', { className: 'bar', style: 'margin-top:12px' },
+    el('a', { href: S.event.sheet, target: '_blank', rel: 'noopener', style: 'color:var(--teal);padding:10px 0' }, 'Budget and Mishnah plan spreadsheet'),
+    el('button', { onclick: () => go('trash') }, 'Open the trash'),
+    el('button', { onclick: async () => { try { await api('session', 'DELETE'); } catch { /* signed out here anyway */ } S.me = null; S.tasks.clear(); S.version = 0; login(); } }, 'Sign out')))];
+}
+
+// ---- add or edit
+function edit(t) {
+  const d = $('#dlg'), isNew = !t;
+  t = t ? { ...t } : { title: '', due: '', status: 'todo', owner: S.me, category: '', phase: phaseNow(), notes: '', vendor: '', vendorShare: false, vendorNote: '', comments: [] };
+  S.openId = t.id || null;
+  const F = {}, err = el('p', { className: 'err w', role: 'alert', hidden: true });
+  const fld = (k, label, n, cls) => { F[k] = n; return el('label', { className: cls }, label, n); };
+  const read = () => Object.fromEntries(Object.entries(F).map(([k, n]) => [k, k === 'phase' ? Number(n.value) : n.type === 'checkbox' ? n.checked : n.value.trim()]));
+  const changed = () => Object.fromEntries(Object.entries(read()).filter(([k, v]) => v !== t[k]));
+  const say = (m) => { err.textContent = m; err.hidden = !m; if (m) err.scrollIntoView({ block: 'nearest' }); };
+  const close = () => { if (Object.keys(changed()).length && !confirm('Close without saving your changes?')) return; d.close(); };
+  const comments = el('div', { className: 'w' });
+  const drawComments = () => {
+    const box = el('textarea', { id: 'newcomment', maxLength: 1000, style: 'min-height:60px' });
+    const act = async (data) => { try { const n = keep((await api('tasks', 'PATCH', { id: t.id, ...data })).task); t.comments = n.comments; drawComments(); return true; } catch (e) { say(e.message); } };
+    comments.replaceChildren(el('h3', { style: 'font-size:17px;margin-bottom:6px' }, 'Comments'),
+      ...t.comments.map((c) => el('div', { className: 'com' }, el('small', {}, `${nameOf(c.by)}, ${new Date(c.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, c.by === S.me && el('button', { type: 'button', className: 'quiet', onclick: () => act({ action: 'uncomment', commentId: c.id }) }, 'Remove')), c.text)),
+      el('label', {}, 'Add a comment', box), el('button', { type: 'button', style: 'margin-top:8px', onclick: () => box.value.trim() && act({ action: 'comment', text: box.value }) }, 'Post comment'));
+  };
+  if (!isNew) drawComments();
+  const save = async (e) => {
+    e.preventDefault(); say('');
+    const c = isNew ? read() : changed();
+    if (!isNew && !Object.keys(c).length) return d.close();
+    btn.disabled = true;
+    try {
+      keep((await (isNew ? api('tasks', 'POST', c) : api('tasks', 'PATCH', { id: t.id, rev: t.rev, changes: c }))).task);
+      d.close(); toast(isNew ? 'Task added' : 'Saved'); draw();
+    } catch (x) {
+      const now = x.body?.task; let mine = '';
+      if (now) { for (const k of x.body.clash || []) { if (typeof c[k] === 'string' && F[k].tagName !== 'SELECT' && c[k]) mine += ` You typed: "${c[k]}"`; if (F[k].type === 'checkbox') F[k].checked = now[k]; else F[k].value = now[k]; } Object.assign(t, now); keep(now); }
+      say(x.message + mine);
+    }
+    btn.disabled = false;
+  };
+  const btn = el('button', { className: 'main' }, isNew ? 'Add task' : 'Save');
+  d.replaceChildren(el('form', { onsubmit: save },
+    el('div', { className: 'dh' }, el('h2', { id: 'dlgt' }, isNew ? 'Add a task' : 'Task'), el('button', { type: 'button', onclick: close }, 'Close')),
+    el('div', { className: 'form' }, err,
+      fld('title', 'Task', el('input', { value: t.title, required: true, maxLength: 200, name: 'title' }), 'w'),
+      fld('due', 'Due', el('input', { type: 'date', value: t.due, name: 'due' })),
+      fld('owner', 'Owner', el('select', { name: 'owner' }, opts(owners(), t.owner))),
+      fld('status', 'Status', el('select', { name: 'status' }, opts(Object.entries(STATUS), t.status))),
+      fld('phase', 'Phase', el('select', { name: 'phase' }, opts(S.phases.map((p) => [p.id, p.name]), t.phase))),
+      fld('category', 'Category', el('input', { value: t.category, maxLength: 40, list: 'cats', name: 'category' })), el('datalist', { id: 'cats' }, uniq('category').map((c) => el('option', { value: c }))),
+      fld('vendor', 'Vendor', el('input', { value: t.vendor, maxLength: 80, list: 'vends', name: 'vendor' })), el('datalist', { id: 'vends' }, uniq('vendor').map((c) => el('option', { value: c }))),
+      fld('notes', 'Notes, only for the two of you', el('textarea', { value: t.notes, maxLength: 4000, name: 'notes' }), 'w'),
+      el('details', { className: 'w', open: !!(t.vendorShare || t.vendorNote) }, el('summary', { style: 'cursor:pointer;color:var(--teal);font-weight:500;padding:8px 0' }, 'For the vendor'),
+        el('p', { style: 'color:var(--soft);margin-bottom:10px' }, 'Vendor pages are the next step. Nothing here is visible to a vendor yet.'),
+        fld('vendorNote', 'Note for the vendor', el('textarea', { value: t.vendorNote, maxLength: 2000, name: 'vendorNote' })),
+        (F.vendorShare = el('input', { type: 'checkbox', checked: t.vendorShare }), el('label', { className: 'check' }, F.vendorShare, el('div', {}, 'Show this task on the vendor page', el('span', {}, 'Your private notes and comments are never included.'))))),
+      !isNew && comments),
+    el('div', { className: 'df' }, btn, !isNew && el('button', { type: 'button', className: 'quiet danger push', onclick: async () => {
+      try { keep((await api('tasks?id=' + encodeURIComponent(t.id), 'DELETE')).task); d.close(); draw(); toast('Moved to the trash', 'Undo', async () => { try { keep((await api('tasks', 'PATCH', { id: t.id, action: 'restore' })).task); } catch (e) { toast(e.message); } draw(); }); } catch (e) { say(e.message); }
+    } }, 'Delete task'))));
+  d.oncancel = (e) => { e.preventDefault(); close(); };
+  d.onclose = () => { S.openId = null; if (location.hash.startsWith('#task-')) history.replaceState(null, '', '#' + S.view); draw(); };
+  d.showModal(); d.scrollTop = 0;
+  if (isNew) F.title.focus();
+}
+const phaseNow = () => { const T = today(); return S.phases.find((p) => live().some((t) => t.phase === p.id && t.due >= T))?.id || S.phases.at(-1).id; };
+
+// ---- page
+function draw() {
+  if (!S.me) return;
+  const y = scrollY, bx = $('.board')?.scrollLeft, focus = document.activeElement?.closest('[data-id]')?.dataset.id, tag = document.activeElement?.className;
+  const left = gap(today(), S.event.date);
+  const view = { week, board, timeline, all: allTasks, trash: trashView, settings }[S.view];
+  $('#app').replaceChildren(
+    el('header', {}, el('div', { className: 'wrap top' }, el('h1', {}, S.event.title), el('p', { className: 'count' }, left > 0 ? [el('b', {}, String(left)), left === 1 ? 'day to go' : 'days to go'] : left === 0 ? el('b', {}, 'Today!') : 'Mazal tov!'))),
+    el('nav', { className: 'tabs', 'aria-label': 'Views' }, el('div', { className: 'wrap' }, Object.entries(VIEWS).map(([k, l]) => el('button', { className: k === 'settings' ? 'end' : '', 'aria-current': S.view === k || (k === 'all' && S.view === 'trash') ? 'page' : null, onclick: () => go(k) }, l)))),
+    el('main', { className: 'wrap' }, view()), ...(S.view !== 'settings' && S.view !== 'trash' ? [addBtn('fab')] : []));
+  scrollTo(0, y); if (bx) $('.board')?.scrollTo(bx, 0);
+  if (focus && !$('#dlg').open) $(`[data-id="${CSS.escape(focus)}"] ${tag?.split(' ')[0] ? '.' + tag.split(' ')[0] : 'select'}`)?.focus({ preventScroll: true });
+}
+function go(v) { S.view = v; if (location.hash !== '#' + v) history.pushState(null, '', '#' + v); draw(); scrollTo(0, 0); }
+function fromHash() {
+  if (!S.me) return;
+  const h = location.hash.slice(1);
+  if (h.startsWith('task-')) { draw(); const t = S.tasks.get(h.slice(5)); if (t && !t.deletedAt) edit(t); else toast('That task was removed.'); return; }
+  S.view = h in VIEWS || h === 'trash' ? h : 'week'; draw();
+}
+addEventListener('hashchange', fromHash); addEventListener('popstate', () => { if (!$('#dlg').open) fromHash(); });
+
+function login(msg) {
+  $('#dlg').open && $('#dlg').close(); document.title = 'Family planner';
+  const err = el('p', { className: 'err', role: 'alert' }, msg || '');
+  const email = el('input', { type: 'email', required: true, autocomplete: 'username', name: 'email' }), pass = el('input', { type: 'password', required: true, autocomplete: 'current-password', name: 'password' });
+  const b = el('button', { className: 'main' }, 'Sign in');
+  $('#app').replaceChildren(el('div', { className: 'login' }, el('form', { onsubmit: async (e) => {
+    e.preventDefault(); b.disabled = true; err.textContent = '';
+    try { await start(await api('session', 'POST', { email: email.value, password: pass.value })); } catch (x) { err.textContent = x.message; b.disabled = false; }
+  } }, el('h1', {}, 'Family planner'), el('label', {}, 'Email', email), el('label', {}, 'Password', pass), err, b)));
+}
+async function start(s) {
+  Object.assign(S, s); S.version = 0; document.title = s.event.title;
+  await refresh(); fromHash();
+}
+// Picks up the other person's changes. Waits while you're typing or have a task open.
+const busy = () => $('#dlg').open || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+let shown = 0;
+async function poll() {
+  if (!S.me || document.hidden) return;
+  try { const fresh = await refresh(); if (fresh) shown = 0; if ((fresh || !shown) && !busy()) { draw(); shown = 1; } } catch { /* tries again */ }
+}
+setInterval(poll, 20000); document.addEventListener('visibilitychange', poll);
+
+api('session').then(start).catch((e) => { if (e.status === 401) login(); else { login(e.message); } });
+}
+</script>
+</body>
+</html>

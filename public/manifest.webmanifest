@@ -1,0 +1,1 @@
+{ "name": "Family planner", "short_name": "Planner", "start_url": "/", "display": "standalone", "background_color": "#f3f1f5", "theme_color": "#2b2633", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
